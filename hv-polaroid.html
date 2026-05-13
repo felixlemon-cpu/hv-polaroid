@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es" style="background:#f0ebe0;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HV Studio — Tu Polaroid</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400&family=Caveat:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: #f0ebe0;
+  min-height: 100%;
+}
+
+body {
+  background: #f0ebe0;
+  color: #0a0a0a;
+  font-family: 'Montserrat', sans-serif;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  touch-action: manipulation;
+  position: fixed;
+  inset: 0;
+}
+
+.logo {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300; font-size: 10px;
+  letter-spacing: 0.4em; text-transform: uppercase;
+  color: #7a7570;
+  position: fixed; top: 28px; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap; z-index: 10;
+}
+
+.screen {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 36px; padding: 32px 24px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  background: #f0ebe0;
+}
+.screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+}
+
+/* ── SCREEN 1 ── */
+#screen-intro { gap: 40px; }
+
+.intro-copy { text-align: center; }
+.intro-copy h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-style: italic;
+  font-size: clamp(34px, 9vw, 50px);
+  line-height: 1.1;
+  color: #0a0a0a;
+  margin-bottom: 10px;
+}
+.intro-copy p {
+  font-size: 10px; font-weight: 400;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: #7a7570;
+}
+
+.name-wrap {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 10px;
+  width: min(300px, 100%);
+}
+.name-label {
+  font-size: 9px; font-weight: 400;
+  letter-spacing: 0.35em; text-transform: uppercase;
+  color: #0a0a0a;
+}
+.name-input {
+  width: 100%;
+  background: transparent;
+  border: none; border-bottom: 1.5px solid #0a0a0a;
+  color: #0a0a0a;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px; font-weight: 300;
+  text-align: center;
+  padding: 8px 0;
+  outline: none;
+  letter-spacing: 0.04em;
+  caret-color: #0a0a0a;
+  border-radius: 0;
+  -webkit-appearance: none;
+}
+.name-input::placeholder { color: #c8c4bc; font-style: italic; }
+
+.shutter-btn {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: #0a0a0a;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+.shutter-btn::before {
+  content: '';
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid #f0ebe0;
+  position: absolute;
+}
+.shutter-btn:active { transform: scale(0.93); }
+
+.shutter-hint {
+  font-size: 9px; font-weight: 400;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: #7a7570;
+}
+
+/* ── SCREEN 2 FLASH ── */
+#screen-flash {
+  background: #ffffff;
+  z-index: 50;
+  transition: opacity 0.08s ease;
+}
+#screen-flash.hidden { opacity: 0; pointer-events: none; transform: none; }
+
+/* ── SCREEN 3 POLAROID ── */
+#screen-reveal { gap: 24px; justify-content: center; }
+
+.polaroid {
+  width: min(268px, 82vw);
+  background: #ffffff;
+  padding: 13px 13px 54px;
+  box-shadow: 0 10px 48px rgba(0,0,0,0.2), 0 2px 8px rgba(0,0,0,0.1);
+  position: relative;
+  transform: rotate(-1.5deg);
+  animation: dropIn 0.55s cubic-bezier(0.34,1.4,0.64,1) both;
+  flex-shrink: 0;
+}
+@keyframes dropIn {
+  from { opacity:0; transform: rotate(-1.5deg) translateY(-50px) scale(0.92); }
+  to   { opacity:1; transform: rotate(-1.5deg) translateY(0) scale(1); }
+}
+.polaroid::before {
+  content: '';
+  position: absolute;
+  top: -10px; left: 50%; transform: translateX(-50%);
+  width: 44px; height: 20px;
+  background: rgba(200,196,188,0.6);
+  border-radius: 1px;
+}
+
+.polaroid-photo {
+  width: 100%; aspect-ratio: 1;
+  position: relative; overflow: hidden;
+  background: #0a0a0a;
+}
+.photo-reveal-overlay {
+  position: absolute; inset: 0; z-index: 3;
+  background: #0a0a0a;
+  animation: liftDark 2s ease-out 0.3s both;
+}
+@keyframes liftDark { 0%{opacity:1} 100%{opacity:0} }
+
+.photo-wash {
+  position: absolute; inset: 0; z-index: 2;
+  background: radial-gradient(ellipse at 35% 65%, #7a5c0a 0%, #3d2a04 40%, #0a0a0a 75%);
+  animation: washFade 1.8s ease-out 0.4s both;
+}
+@keyframes washFade { 0%{opacity:1} 100%{opacity:0} }
+
+.photo-content {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 6px; padding: 20px;
+}
+
+.photo-discount {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(58px, 16vw, 80px);
+  line-height: 0.88;
+  color: #f0ebe0;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: pre-line;
+  animation: fadeUp 0.5s ease 2.2s both;
+}
+.photo-discount.free { font-size: clamp(36px, 10vw, 50px); line-height: 1.05; }
+
+.photo-sublabel {
+  font-size: 8px; font-weight: 400;
+  letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgba(240,235,224,0.65);
+  animation: fadeUp 0.5s ease 2.35s both;
+}
+.photo-studio {
+  position: absolute; bottom: 10px; right: 10px;
+  font-size: 7px; font-weight: 300;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(240,235,224,0.28);
+  animation: fadeUp 0.4s ease 2.5s both;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(5px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.polaroid-bottom {
+  position: absolute;
+  bottom: 0; left: 13px; right: 13px;
+  height: 54px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px;
+}
+.actor-name {
+  font-family: 'Caveat', cursive;
+  font-size: 24px; font-weight: 400;
+  color: #0a0a0a; letter-spacing: 0.02em;
+  animation: fadeUp 0.5s ease 2.6s both;
+  opacity: 0; animation-fill-mode: both;
+}
+.polaroid-date {
+  font-size: 7px; font-weight: 300;
+  letter-spacing: 0.18em; color: #7a7570;
+  animation: fadeUp 0.5s ease 2.75s both;
+  opacity: 0; animation-fill-mode: both;
+}
+
+.polaroid-info {
+  text-align: center;
+  animation: fadeUp 0.5s ease 2.9s both;
+  opacity: 0; animation-fill-mode: both;
+}
+.polaroid-info p {
+  font-size: 9px; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: #0a0a0a; line-height: 2;
+}
+.folio-tag {
+  margin-top: 10px;
+  font-size: 8px; font-weight: 300;
+  letter-spacing: 0.18em; color: #c8c4bc;
+}
+
+.btn-back {
+  font-size: 9px; font-weight: 400;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: #0a0a0a;
+  background: none; border: none;
+  border-bottom: 1px solid #0a0a0a;
+  cursor: pointer; padding: 6px 4px;
+  animation: fadeUp 0.5s ease 3.1s both;
+  opacity: 0; animation-fill-mode: both;
+  -webkit-tap-highlight-color: transparent;
+}
+</style>
+</head>
+<body>
+
+<div class="logo">HV Studio</div>
+
+<!-- SCREEN 1 -->
+<div class="screen" id="screen-intro">
+  <div class="intro-copy">
+    <h1>Tu momento<br>está por revelarse.</h1>
+    <p>Escribe tu nombre y dispara</p>
+  </div>
+  <div class="name-wrap">
+    <span class="name-label">Tu nombre</span>
+    <input class="name-input" id="actor-name" type="text"
+      placeholder="Ana García" maxlength="22"
+      autocomplete="off" autocorrect="off"
+      autocapitalize="words" spellcheck="false">
+  </div>
+  <button class="shutter-btn" id="btn-shoot" aria-label="Disparar"></button>
+  <p class="shutter-hint">— toca para disparar —</p>
+</div>
+
+<!-- SCREEN 2 FLASH -->
+<div class="screen hidden" id="screen-flash"></div>
+
+<!-- SCREEN 3 POLAROID -->
+<div class="screen hidden" id="screen-reveal">
+  <div class="polaroid" id="polaroid">
+    <div class="polaroid-photo">
+      <div class="photo-wash"></div>
+      <div class="photo-reveal-overlay"></div>
+      <div class="photo-content">
+        <div class="photo-discount" id="photo-discount"></div>
+        <div class="photo-sublabel" id="photo-sublabel"></div>
+        <div class="photo-studio">Portrait by HV Studio</div>
+      </div>
+    </div>
+    <div class="polaroid-bottom">
+      <div class="actor-name" id="polaroid-name"></div>
+      <div class="polaroid-date" id="polaroid-date"></div>
+    </div>
+  </div>
+  <div class="polaroid-info" id="polaroid-info">
+    <p id="info-body"></p>
+    <p class="folio-tag" id="folio-tag"></p>
+  </div>
+  <button class="btn-back" id="btn-reset">← Volver al inicio</button>
+</div>
+
+<script>
+const prizes = [
+  { weight:60, number:"15%", label:"de descuento", body:"Presenta esta polaroid\nen el stand hoy\npara agendar tu sesión.", free:false },
+  { weight:39, number:"25%", label:"de descuento", body:"Presenta esta polaroid\nen el stand hoy\npara agendar tu sesión.", free:false },
+  { weight: 1, number:"Book\nGratis", label:"sin costo", body:"¡Ganaste un fotobook\ncompleto sin costo!\nPresenta esta polaroid\nen el stand hoy.", free:true },
+];
+
+function roll() {
+  const total = prizes.reduce((s,p)=>s+p.weight,0);
+  let r = Math.random()*total;
+  for(const p of prizes){ r-=p.weight; if(r<=0) return p; }
+  return prizes[0];
+}
+function folio(){ return 'HV-'+Math.random().toString(36).substr(2,6).toUpperCase(); }
+function today(){ return new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'}); }
+
+const s1=document.getElementById('screen-intro');
+const s2=document.getElementById('screen-flash');
+const s3=document.getElementById('screen-reveal');
+
+document.getElementById('btn-shoot').addEventListener('click',()=>{
+  const name=document.getElementById('actor-name').value.trim();
+  if(!name){ document.getElementById('actor-name').focus(); return; }
+  const prize=roll();
+  s1.classList.add('hidden');
+  s2.classList.remove('hidden');
+  setTimeout(()=>{
+    s2.classList.add('hidden');
+    const discEl=document.getElementById('photo-discount');
+    discEl.textContent=prize.number;
+    discEl.className='photo-discount'+(prize.free?' free':'');
+    document.getElementById('photo-sublabel').textContent=prize.label;
+    document.getElementById('polaroid-name').textContent=name;
+    document.getElementById('polaroid-date').textContent=today();
+    document.getElementById('info-body').textContent=prize.body;
+    document.getElementById('folio-tag').textContent=folio();
+    const pol=document.getElementById('polaroid');
+    const clone=pol.cloneNode(true);
+    pol.parentNode.replaceChild(clone,pol);
+    s3.classList.remove('hidden');
+  },100);
+});
+
+document.getElementById('btn-reset').addEventListener('click',()=>{
+  s3.classList.add('hidden');
+  document.getElementById('actor-name').value='';
+  s1.classList.remove('hidden');
+});
+
+document.getElementById('actor-name').addEventListener('keydown',e=>{
+  if(e.key==='Enter') document.getElementById('btn-shoot').click();
+});
+</script>
+</body>
+</html>
